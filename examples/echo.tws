@@ -1,0 +1,19 @@
+# Test script using an echo server
+
+# The opened websocket is active until another one is opened or the script ends.
+open wss://echo.websocket.org
+
+# Send a message.  Anything after the space after `send` is made into a text
+# websocket message.
+send {"hello": "world", "id": "msg01"}
+
+# Wait for a message matching a criteria.  Non-matching messages are ignored.
+# The only criteria supported (yet) is `contains` which checks that the message
+# is a text message containing the given string.
+# (Note; the quotes are just part of the string to search for!)
+await contains "msg01"
+
+# Check that the most recently awaited message matches a criteria.
+# `check` supports the same criteria as `await`.
+# A failing check fails the script.
+check contains hello
