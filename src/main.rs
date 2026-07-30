@@ -108,11 +108,15 @@ impl Runner {
                         .next()
                         .await
                         .ok_or(anyhow!("Web socket disconnected"))??;
-                    if cond.matches(&msg) {
-                        println!("Got match: {msg}");
-                        break msg;
+                    match cond.matches(&msg) {
+                        Ok(()) => {
+                            println!("Got match: {msg}");
+                            break msg;
+                        }
+                        Err(err) => {
+                            println!("Got non-match: {msg}: {err}");
+                        }
                     }
-                    println!("Got non-match: {msg}");
                 });
             }
             ("check", cond) => {
@@ -121,9 +125,8 @@ impl Runner {
                     .received
                     .as_ref()
                     .ok_or(anyhow!("No message to check"))?;
-                if !cond.matches(msg) {
-                    bail!("Condition not met: {cond:?}\nin message: {msg}");
-                }
+                cond.matches(msg)
+                    .with_context(|| format!("Condition not met: {cond:?}\nin message: {msg}"))?;
             }
             (unknown, _args) => {
                 bail!("Unknown command {unknown:?}");

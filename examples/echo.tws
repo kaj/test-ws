@@ -5,15 +5,41 @@ open wss://echo.websocket.org
 
 # Send a message.  Anything after the space after `send` is made into a text
 # websocket message.
-send {"hello": "world", "id": "msg01"}
+send {"id": "msg01", "msg": "Hello World!", "num": 17, "cond": true}
 
 # Wait for a message matching a criteria.  Non-matching messages are ignored.
-# The only criteria supported (yet) is `contains` which checks that the message
-# is a text message containing the given string.
+# One supported criteria  is `contains` which checks that the message is a
+# text message containing the given string.
 # (Note; the quotes are just part of the string to search for!)
 await contains "msg01"
 
 # Check that the most recently awaited message matches a criteria.
 # `check` supports the same criteria as `await`.
 # A failing check fails the script.
-check contains hello
+check contains Hello
+
+# The other supported criteria is `jsonpath`, which takes three arguments.
+# The first is a JsonPath (see https://goessner.net/articles/JsonPath/),
+# the second is an operator (at the moment, only `==` is supported),
+# and the third one is a json value (strings are in double quotes)
+check jsonpath $.id == "msg01"
+check jsonpath $.msg == "Hello World!"
+# Numbers and booleans are valid json values:
+check jsonpath $.num == 17
+check jsonpath $.cond == true
+
+# Send a more complex json to the echo server to work with in jsonpath examples below
+send {"id": "msg02", "arr1": [1, 2, 3], "arr2": [1], "objarr": [{"k": "a", "v": 1}, {"k": "b", "v": 2}, {"k": "a", "v": 3}]}
+await jsonpath $.id == "msg02"
+
+# Arrays and objects are also valid json values.
+check jsonpath $.arr1 == [1,2,3]
+check jsonpath "$.objarr[?(@.k == 'b')]" == {"k":"b","v":2}
+
+# When the jsonpath query has multiple hits, they are treated as a json array.
+check jsonpath "$.objarr[?(@.k == \"a\")].v" == [1,3]
+# A single hit is a single value
+check jsonpath "$.objarr[?(@.k == 'b')].v" == 2
+
+# If the value itself is an array, it keeps being an array even if it has a single value.
+check jsonpath $.arr2 == [1]
