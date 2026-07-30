@@ -1,8 +1,11 @@
 use anyhow::{Context as _, Result, anyhow, bail};
 use clap::Parser;
+use std::fs::read_to_string;
 use std::path::{Path, PathBuf};
-use std::{fs::read_to_string, str::FromStr};
-use tungstenite::{Message, connect};
+use tungstenite::connect;
+
+mod condition;
+use condition::Condition;
 
 fn main() -> Result<()> {
     Args::parse().main()
@@ -74,29 +77,5 @@ impl Args {
         }
 
         Ok(())
-    }
-}
-
-#[derive(Debug)]
-enum Condition {
-    Contains(String),
-}
-impl Condition {
-    fn matches(&self, msg: &Message) -> bool {
-        match (self, msg) {
-            (Self::Contains(needle), Message::Text(text)) => text.contains(needle),
-            _ => false,
-        }
-    }
-}
-impl FromStr for Condition {
-    type Err = anyhow::Error;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s.split_once(' ') {
-            Some(("contains", needle)) => Ok(Self::Contains(needle.into())),
-            Some((other, _)) => Err(anyhow!("Unknown condition {other:?}")),
-            None => bail!("Condition missing!"),
-        }
     }
 }
