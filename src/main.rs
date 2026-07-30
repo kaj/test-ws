@@ -1,4 +1,4 @@
-use anyhow::{Context, Result, anyhow, bail};
+use anyhow::{Context as _, Result, anyhow, bail};
 use clap::Parser;
 use std::path::{Path, PathBuf};
 use std::{fs::read_to_string, str::FromStr};

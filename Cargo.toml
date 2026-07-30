@@ -1,8 +1,9 @@
 [package]
 name = "test-ws"
-version = "0.1.0"
+version = "0.1.1-PRE"
 description = "A test utility for websocket servers."
 categories = ["web-programming::websocket", "development-tools::testing"]
+keywords = ["websocket", "test", "script", "cli"]
 authors = ["Rasmus Kaj <rasmus.kaj@krats.se>"]
 repository = "https://github.com/kaj/test-ws"
 license = "MIT OR Apache-2.0"
@@ -17,5 +18,41 @@ tungstenite = { version = "0.30.0", features = ["native-tls", "rustls", "rustls-
 unsafe_code = "deny"
 
 [lints.clippy]
-unwrap_used = "warn" # From category "restriction"
+cargo = { level = "warn", priority = -1 }
+multiple_crate_versions = "allow"
+
 pedantic = { level = "warn", priority = -1 }
+
+# Selected lints from restriction category
+absolute_paths = "warn"
+allow_attributes_without_reason = "warn"
+as_conversions = "warn"
+assertions_on_result_states = "warn"
+cfg_not_test = "warn"
+clone_on_ref_ptr = "warn"
+cognitive_complexity = "warn" # (maybe)
+create_dir = "warn"
+dbg_macro = "warn"
+doc_paragraphs_missing_punctuation = "warn"
+exit = "warn"
+expect_used = "warn"
+indexing_slicing = "warn"
+infinite_loop = "warn"
+module_name_repetitions = "warn"
+panic = "warn"
+print_stderr = "allow" # TODO: Maybe use logging only?
+print_stdout = "allow"
+redundant_type_annotations = "warn"
+renamed_function_params = "warn"
+same_name_method = "warn"
+self_named_module_files = "warn"
+shadow_unrelated = "warn"
+string_add = "warn"
+string_lit_chars_any = "warn"
+todo = "warn"
+try_err = "warn"
+unseparated_literal_suffix = "warn"
+unused_result_ok = "warn"
+unused_trait_names = "warn"
+unwrap_used = "warn"
+verbose_file_reads = "warn"
