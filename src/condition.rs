@@ -1,6 +1,6 @@
 use anyhow::{Result, anyhow, bail};
 use std::str::FromStr;
-use tungstenite::Message;
+use tokio_tungstenite::tungstenite::Message;
 
 #[derive(Debug)]
 pub enum Condition {
