@@ -32,18 +32,24 @@ struct Args {
 impl Args {
     fn main(self) -> Result<()> {
         for script in &self.specs {
-            let n = runtime::Builder::new_current_thread()
-                .enable_io()
-                .enable_time()
-                .build()?
-                .block_on(self.run(script))
+            let n = self
+                .handle(script)
                 .context(format!("Failed to run \"{}\".", script.display()))?;
             println!("Ran \"{}\", {n} commands successfull.", script.display());
         }
         Ok(())
     }
-    async fn run(&self, script: &Path) -> Result<i32> {
+
+    fn handle(&self, script: &Path) -> Result<i32> {
         let script = read_to_string(script)?;
+        runtime::Builder::new_current_thread()
+            .enable_io()
+            .enable_time()
+            .build()?
+            .block_on(self.run(&script))
+    }
+
+    async fn run(&self, script: &str) -> Result<i32> {
         let mut runner = Runner::default();
         let mut n = 0;
         for line in script.lines() {
