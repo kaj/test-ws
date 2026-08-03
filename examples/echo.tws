@@ -29,7 +29,9 @@ check jsonpath $.num == 17
 check jsonpath $.cond == true
 
 # Send a more complex json to the echo server to work with in jsonpath examples below
-send {"id": "msg02", "arr1": [1, 2, 3], "arr2": [1], "objarr": [{"k": "a", "v": 1}, {"k": "b", "v": 2}, {"k": "a", "v": 3}]}
+# Note use of `\` to have a command continue of the next line.
+send {"id": "msg02", "arr1": [1, 2, 3], "arr2": [1], \
+      "objarr": [{"k": "a", "v": 1}, {"k": "b", "v": 2}, {"k": "a", "v": 3}]}
 await jsonpath $.id == "msg02"
 
 # Arrays and objects are also valid json values.

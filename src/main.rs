@@ -10,6 +10,8 @@ use tokio::time::timeout;
 use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async};
 
+mod commandline;
+use commandline::CommandLine;
 mod condition;
 use condition::Condition;
 
@@ -52,15 +54,9 @@ impl Args {
     async fn run(&self, script: &str) -> Result<i32> {
         let mut runner = Runner::default();
         let mut n = 0;
-        for line in script.lines() {
-            let line = line.trim();
-            if line.is_empty() || line.starts_with('#') {
-                continue;
-            }
-            let (command, args) = line
-                .split_once(' ')
-                .ok_or(anyhow!("No command in {line:?}"))?;
-            timeout(self.timeout, runner.handle_command(command, args))
+        let mut lines = script.lines();
+        while let Some(mut line) = CommandLine::read(&mut lines) {
+            timeout(self.timeout, runner.handle_command(&mut line))
                 .await
                 .context(anyhow!("Failed to handle command {line:?}"))?
                 .context(anyhow!("Failed to handle command {line:?}"))?;
@@ -91,23 +87,28 @@ struct Runner {
 }
 
 impl Runner {
-    async fn handle_command(&mut self, command: &str, args: &str) -> Result<()> {
-        match (command, args) {
-            ("open", url) => {
+    async fn handle_command(&mut self, command: &mut CommandLine) -> Result<()> {
+        match command
+            .next_word()
+            .ok_or(anyhow!("Missing command"))?
+            .as_str()
+        {
+            "open" => {
+                let url = command.rest();
                 println!("Open {url}");
                 let (socket, resp) = connect_async(url).await?;
                 println!("Got reponse: {resp:?}");
                 self.ws = Some(socket);
             }
-            ("send", msg) => {
+            "send" => {
                 self.ws
                     .as_mut()
                     .context("Web socket not open")?
-                    .send(msg.into())
+                    .send(command.rest().into())
                     .await?;
             }
-            ("await", cond) => {
-                let cond: Condition = cond.parse()?;
+            "await" => {
+                let cond = Condition::parse(command)?;
                 let ws = self.ws.as_mut().context("Web socket not open")?;
                 self.received = Some(loop {
                     let msg = ws
@@ -125,8 +126,8 @@ impl Runner {
                     }
                 });
             }
-            ("check", cond) => {
-                let cond: Condition = cond.parse()?;
+            "check" => {
+                let cond = Condition::parse(command)?;
                 let msg = self
                     .received
                     .as_ref()
@@ -134,7 +135,7 @@ impl Runner {
                 cond.matches(msg)
                     .with_context(|| format!("Condition not met: {cond:?}\nin message: {msg}"))?;
             }
-            (unknown, _args) => {
+            unknown => {
                 bail!("Unknown command {unknown:?}");
             }
         }

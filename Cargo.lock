@@ -797,12 +797,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "splitty"
-version = "1.0.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2db70a1e6827e4d71c655b606caf1346862c38ae52ab4f58c32635e7c7aedd67"
-
-[[package]]
 name = "strsim"
 version = "0.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -859,7 +853,6 @@ dependencies = [
  "futures-util",
  "jsonpath-rust",
  "serde_json",
- "splitty",
  "tokio",
  "tokio-tungstenite",
 ]
