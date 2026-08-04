@@ -966,7 +966,7 @@ dependencies = [
 
 [[package]]
 name = "test-ws"
-version = "0.2.1-PRE"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "clap",
