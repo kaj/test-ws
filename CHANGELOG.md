@@ -14,6 +14,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `println` for messages).
 * Don't do sync fs read from async context (read the test script before
   starting the async runtime instead).
+* Updated dependencies.
 
 ## Version 0.2.0, 2026-07-31
 
