@@ -27,10 +27,14 @@ check jsonpath $.msg == "Hello World!"
 # Numbers and booleans are valid json values:
 check jsonpath $.num == 17
 check jsonpath $.cond == true
+# Jsonpath values can also be captured as variables for later use.
+capture msg jsonpath $.msg
+capture num jsonpath $.num
 
 # Send a more complex json to the echo server to work with in jsonpath examples below
 # Note use of `\` to have a command continue of the next line.
-send {"id": "msg02", "arr1": [1, 2, 3], "arr2": [1], \
+# Captured variables are used by enclosing their name in double braces.
+send {"id": "msg02", "arr1": [1, 2, 3], "arr2": [1], "num": {{num}}, "msg": {{msg}}, \
       "objarr": [{"k": "a", "v": 1}, {"k": "b", "v": 2}, {"k": "a", "v": 3}]}
 await jsonpath $.id == "msg02"
 
@@ -40,8 +44,12 @@ check jsonpath "$.objarr[?(@.k == 'b')]" == {"k":"b","v":2}
 
 # When the jsonpath query has multiple hits, they are treated as a json array.
 check jsonpath "$.objarr[?(@.k == \"a\")].v" == [1,3]
+
 # A single hit is a single value
 check jsonpath "$.objarr[?(@.k == 'b')].v" == 2
 
 # If the value itself is an array, it keeps being an array even if it has a single value.
 check jsonpath $.arr2 == [1]
+
+capture var jsonpath "$.objarr[?(@.v == 1)].k"
+check jsonpath "$.objarr[?(@.k== {{var}})].v" == [1, 3]

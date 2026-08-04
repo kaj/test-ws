@@ -8,6 +8,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+* Support capturing variables and using them in later commands.
 * Support line continuations.
 * Don't do sync fs read from async context (read the test script before
   starting the async runtime instead).

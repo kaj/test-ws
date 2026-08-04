@@ -1,4 +1,5 @@
-use anyhow::{Result, anyhow, bail, ensure};
+use crate::{command::CommandLine, json_from_msg};
+use anyhow::{Context as _, Result, anyhow, bail, ensure};
 use jsonpath_rust::query::js_path_vals;
 use serde_json::Value;
 use std::str::FromStr as _;
@@ -11,25 +12,21 @@ pub enum Condition {
 }
 
 impl Condition {
-    pub fn parse(command: &mut crate::CommandLine) -> Result<Self> {
-        match command
-            .next_word()
-            .ok_or(anyhow!("Condition missing!"))?
-            .as_str()
-        {
-            "contains" => Ok(Self::Contains(command.rest().into())),
+    pub fn parse(command: &mut CommandLine) -> Result<Self> {
+        match command.next_word().context("Condition missing!")??.as_str() {
+            "contains" => Ok(Self::Contains(command.rest()?)),
             "jsonpath" => {
                 let selector = command
                     .next_word()
-                    .ok_or(anyhow!("Expected selector"))?
+                    .ok_or(anyhow!("Expected selector"))??
                     .clone();
                 ensure!(
-                    command.next_word().as_deref() == Some("=="),
+                    command.next_word().context("Expected operator")?? == "==",
                     "Expected equality operator"
                 );
-                let expected = command.rest();
+                let expected = command.rest()?;
                 let expected =
-                    Value::from_str(expected).map_err(|e| anyhow!("{e} in {expected:?}"))?;
+                    Value::from_str(&expected).map_err(|e| anyhow!("{e} in {expected:?}"))?;
                 Ok(Self::JsonPath { selector, expected })
             }
             other => Err(anyhow!("Unknown condition {other:?}")),
@@ -63,8 +60,4 @@ fn check_eq(got: &[&Value], expected: &Value) -> Result<()> {
     } else {
         bail!("Expected single value, got {got:?}");
     }
-}
-
-fn json_from_msg(msg: &Message) -> Result<Value> {
-    Ok(Value::from_str(msg.to_text()?)?)
 }

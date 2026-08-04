@@ -1,8 +1,12 @@
 use anyhow::{Context as _, Result, anyhow, bail};
 use clap::Parser;
 use futures_util::{SinkExt as _, StreamExt as _};
+use jsonpath_rust::query::js_path_vals;
+use serde_json::Value;
+use std::collections::BTreeMap;
 use std::fs::read_to_string;
 use std::path::{Path, PathBuf};
+use std::str::FromStr as _;
 use std::time::Duration;
 use tokio::net::TcpStream;
 use tokio::runtime;
@@ -10,10 +14,10 @@ use tokio::time::timeout;
 use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async};
 
-mod commandline;
-use commandline::CommandLine;
+mod command;
 mod condition;
-use condition::Condition;
+
+use crate::command::Command;
 
 fn main() -> Result<()> {
     Args::parse().main()
@@ -55,11 +59,12 @@ impl Args {
         let mut runner = Runner::default();
         let mut n = 0;
         let mut lines = script.lines();
-        while let Some(mut line) = CommandLine::read(&mut lines) {
-            timeout(self.timeout, runner.handle_command(&mut line))
+        while let Some(command) = Command::parse(&mut lines, &runner.vars) {
+            let command = command?;
+            timeout(self.timeout, runner.handle_command(&command))
                 .await
-                .context(anyhow!("Failed to handle command {line:?}"))?
-                .context(anyhow!("Failed to handle command {line:?}"))?;
+                .context(anyhow!("Failed to handle {command:?}."))?
+                .context(anyhow!("Failed to handle {command:?}."))?;
             n += 1;
         }
         Ok(n)
@@ -84,31 +89,26 @@ fn parse_duration(s: &str) -> Result<Duration> {
 struct Runner {
     ws: Option<WebSocketStream<MaybeTlsStream<TcpStream>>>,
     received: Option<Message>,
+    vars: BTreeMap<String, String>,
 }
 
 impl Runner {
-    async fn handle_command(&mut self, command: &mut CommandLine) -> Result<()> {
-        match command
-            .next_word()
-            .ok_or(anyhow!("Missing command"))?
-            .as_str()
-        {
-            "open" => {
-                let url = command.rest();
+    async fn handle_command(&mut self, command: &Command) -> Result<()> {
+        match command {
+            Command::Open(url) => {
                 println!("Open {url}");
                 let (socket, resp) = connect_async(url).await?;
                 println!("Got reponse: {resp:?}");
                 self.ws = Some(socket);
             }
-            "send" => {
+            Command::Send(msg) => {
                 self.ws
                     .as_mut()
                     .context("Web socket not open")?
-                    .send(command.rest().into())
+                    .send(msg.as_str().into())
                     .await?;
             }
-            "await" => {
-                let cond = Condition::parse(command)?;
+            Command::Await(cond) => {
                 let ws = self.ws.as_mut().context("Web socket not open")?;
                 self.received = Some(loop {
                     let msg = ws
@@ -126,8 +126,7 @@ impl Runner {
                     }
                 });
             }
-            "check" => {
-                let cond = Condition::parse(command)?;
+            Command::Check(cond) => {
                 let msg = self
                     .received
                     .as_ref()
@@ -135,10 +134,25 @@ impl Runner {
                 cond.matches(msg)
                     .with_context(|| format!("Condition not met: {cond:?}\nin message: {msg}"))?;
             }
-            unknown => {
-                bail!("Unknown command {unknown:?}");
+            Command::Capture(name, selector) => {
+                let msg = self
+                    .received
+                    .as_ref()
+                    .ok_or(anyhow!("No message to check"))?;
+                let json = json_from_msg(msg)?;
+                let value = js_path_vals(selector, &json)?;
+                let [value] = value.as_slice() else {
+                    bail!("Expected single value, got {value:?}");
+                };
+                let value = value.to_string();
+                eprintln!("Captured {name} = {value}");
+                self.vars.insert(name.clone(), value);
             }
         }
         Ok(())
     }
+}
+
+fn json_from_msg(msg: &Message) -> Result<Value> {
+    Ok(Value::from_str(msg.to_text()?)?)
 }
