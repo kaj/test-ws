@@ -1,5 +1,6 @@
 use anyhow::{Context as _, Result, anyhow, bail};
 use clap::Parser;
+use clap_verbosity_flag::{InfoLevel, Verbosity};
 use futures_util::{SinkExt as _, StreamExt as _};
 use jsonpath_rust::query::js_path_vals;
 use serde_json::Value;
@@ -30,6 +31,9 @@ struct Args {
     #[arg(long, default_value = "10s", value_parser = parse_duration)]
     timeout: Duration,
 
+    #[command(flatten)]
+    verbosity: Verbosity<InfoLevel>,
+
     /// Test scripts to run.
     #[arg(required = true)]
     specs: Vec<PathBuf>,
@@ -37,11 +41,17 @@ struct Args {
 
 impl Args {
     fn main(self) -> Result<()> {
+        env_logger::Builder::new()
+            .default_format()
+            .filter_level(log::LevelFilter::Warn)
+            .filter(Some("test_ws"), self.verbosity.log_level_filter())
+            .init();
+
         for script in &self.specs {
             let n = self
                 .handle(script)
                 .context(format!("Failed to run \"{}\".", script.display()))?;
-            println!("Ran \"{}\", {n} commands successfull.", script.display());
+            log::info!("Ran \"{}\", {n} commands successfull.", script.display());
         }
         Ok(())
     }
@@ -96,9 +106,9 @@ impl Runner {
     async fn handle_command(&mut self, command: &Command) -> Result<()> {
         match command {
             Command::Open(url) => {
-                println!("Open {url}");
+                log::info!("Open {url}");
                 let (socket, resp) = connect_async(url).await?;
-                println!("Got reponse: {resp:?}");
+                log::debug!("Got reponse: {resp:?}");
                 self.ws = Some(socket);
             }
             Command::Send(msg) => {
@@ -117,11 +127,11 @@ impl Runner {
                         .ok_or(anyhow!("Web socket disconnected"))??;
                     match cond.matches(&msg) {
                         Ok(()) => {
-                            println!("Got match: {msg}");
+                            log::debug!("Got match: {msg}");
                             break msg;
                         }
                         Err(err) => {
-                            println!("Got non-match: {msg}: {err}");
+                            log::debug!("Got non-match: {msg}: {err}");
                         }
                     }
                 });
@@ -145,7 +155,7 @@ impl Runner {
                     bail!("Expected single value, got {value:?}");
                 };
                 let value = value.to_string();
-                eprintln!("Captured {name} = {value}");
+                log::debug!("Captured {name} = {value}");
                 self.vars.insert(name.clone(), value);
             }
         }

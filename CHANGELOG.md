@@ -10,6 +10,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 * Support capturing variables and using them in later commands.
 * Support line continuations.
+* Added `--verbose` and `--quiet` flags (by using `log` rather than just
+  `println` for messages).
 * Don't do sync fs read from async context (read the test script before
   starting the async runtime instead).
 

@@ -12,9 +12,12 @@ edition = "2024"
 [dependencies]
 anyhow = "1.0.104"
 clap = { version = "4.6.3", features = ["derive"] }
+clap-verbosity-flag = "3.0.4"
 enquote = "1.1.0"
+env_logger = "0.11.11"
 futures-util = "0.3.33"
 jsonpath-rust = "1.0.7"
+log = "0.4.33"
 serde_json = "1.0.151"
 tokio = { version = "1.53.1", features = ["rt", "time"] }
 tokio-tungstenite = { version = "0.30.0", features = ["native-tls", "rustls", "rustls-native-certs"] }
@@ -45,8 +48,8 @@ indexing_slicing = "warn"
 infinite_loop = "warn"
 module_name_repetitions = "warn"
 panic = "warn"
-print_stderr = "allow" # TODO: Maybe use logging only?
-print_stdout = "allow"
+print_stderr = "warn"
+print_stdout = "warn"
 redundant_type_annotations = "warn"
 renamed_function_params = "warn"
 same_name_method = "warn"
