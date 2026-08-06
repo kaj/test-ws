@@ -6,6 +6,19 @@ The format is loosely based on
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+* Support conjugation (cond-a && cond-b) in conditions.
+  This is a breaking change, in that cond-a can no longer assume it goes
+  to the end of the line, so they will use a shell-word instead.
+  What used to be `contains one two` should now be written as
+  `contains "one two"`, and `contains "hello"`, where the qoutes was
+  litteral part ot the expected message, now needs to be written as
+  `contains "\"hello\""`.
+  For jsonpath, it should be no difference if the expected value was a
+  json string, but arrays and objects now needs to be written without
+  whitespace, so `[1, 2]` becomes `[1,2]`.
+
 ## Version 0.3.0, 2026-08-04
 
 * Support capturing variables and using them in later commands.

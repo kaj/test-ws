@@ -1,6 +1,6 @@
 [package]
 name = "test-ws"
-version = "0.3.0"
+version = "0.3.9-PRE"
 description = "A test utility for websocket servers."
 categories = ["web-programming::websocket", "development-tools::testing"]
 keywords = ["websocket", "test", "script", "cli"]

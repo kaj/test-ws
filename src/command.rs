@@ -77,11 +77,31 @@ impl<'a> CommandLine<'a> {
     ///
     /// If it is quoted, it is returned unquoted.
     pub fn next_word(&mut self) -> Option<Result<String>> {
+        let word = match self.next_inner()? {
+            s if s.starts_with('"') => match unquote(s) {
+                Ok(word) => word,
+                Err(err) => return Some(Err(err.into())),
+            },
+            s => s.into(),
+        };
+        Some(self.do_subst(word))
+    }
+
+    /// Read the next word (as in shell-like argument) of the command.
+    ///
+    /// It is returned as-is, if it is quoted, the quotes remain.
+    pub fn next_raw(&mut self) -> Option<Result<String>> {
+        self.next_inner()
+            .map(Into::into)
+            .map(|word| self.do_subst(word))
+    }
+
+    fn next_inner(&mut self) -> Option<&str> {
         let rest = &self.line[self.pos..];
         if rest.is_empty() {
             return None;
         }
-        let word = if rest.starts_with('"') {
+        Some(if rest.starts_with('"') {
             #[inline]
             fn check((l, esc): (usize, bool), c: u8) -> ControlFlow<usize, (usize, bool)> {
                 match c {
@@ -93,24 +113,19 @@ impl<'a> CommandLine<'a> {
             if let Some(end) = rest.bytes().try_fold((0, true), check).break_value() {
                 self.pos += end;
                 self.pos += self.skip_ws();
-                match unquote(&rest[..end]) {
-                    Ok(word) => word,
-                    Err(err) => return Some(Err(err.into())),
-                }
+                &rest[..end]
             } else {
                 self.pos = self.line.len();
                 self.pos += self.skip_ws();
-                rest.into()
+                rest
             }
         } else {
             let end = rest.find(' ').unwrap_or(rest.len());
             let word = &rest[..end];
             self.pos += end;
             self.pos += self.skip_ws();
-            word.into()
-        };
-
-        Some(self.do_subst(word))
+            word
+        })
     }
 
     pub fn rest(&mut self) -> Result<String> {

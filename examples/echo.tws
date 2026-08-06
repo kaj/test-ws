@@ -36,13 +36,16 @@ capture num jsonpath $.num
 # Captured variables are used by enclosing their name in double braces.
 send {"id": "msg02", "arr1": [1, 2, 3], "arr2": [1], "num": {{num}}, "msg": {{msg}}, \
       "objarr": [{"k": "a", "v": 1}, {"k": "b", "v": 2}, {"k": "a", "v": 3}]}
-await jsonpath $.id == "msg02"
+await jsonpath $.id == "msg02" && jsonpath $.num == 17
 
 # Arrays and objects are also valid json values.
 check jsonpath $.arr1 == [1,2,3]
 check jsonpath "$.objarr[?(@.k == 'b')]" == {"k":"b","v":2}
 
 # When the jsonpath query has multiple hits, they are treated as a json array.
+# Note that the expected value is not quoted (then it would be a json string, not array).
+# Note also that it is not written as `[1, 3]`, since that contains a space, and
+# currently in `test-ws`, an unquoted value cannot contain whitespace.
 check jsonpath "$.objarr[?(@.k == \"a\")].v" == [1,3]
 
 # A single hit is a single value
@@ -52,4 +55,4 @@ check jsonpath "$.objarr[?(@.k == 'b')].v" == 2
 check jsonpath $.arr2 == [1]
 
 capture var jsonpath "$.objarr[?(@.v == 1)].k"
-check jsonpath "$.objarr[?(@.k== {{var}})].v" == [1, 3]
+check jsonpath "$.objarr[?(@.k== {{var}})].v" == [1,3]
