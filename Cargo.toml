@@ -1,11 +1,11 @@
 [package]
 name = "test-ws"
-version = "0.4.0"
+version = "0.4.1-PRE"
 description = "A test utility for websocket servers."
 categories = ["web-programming::websocket", "development-tools::testing"]
 keywords = ["websocket", "test", "script", "cli"]
 authors = ["Rasmus Kaj <rasmus.kaj@krats.se>"]
-repository = "https://github.com/kaj/test-ws"
+repository = "https://codeberg.org/rkaj/test-ws"
 license = "MIT OR Apache-2.0"
 edition = "2024"
 

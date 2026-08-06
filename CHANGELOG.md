@@ -6,6 +6,11 @@ The format is loosely based on
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+* Main repo is now on <https://codeberg.org/rkaj/test-ws>.
+* Added some info to `README.md`.
+
 ## Version 0.4.0, 2026-08-06
 
 * Support conjugation (cond-a && cond-b) in conditions.
