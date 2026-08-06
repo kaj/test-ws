@@ -19,6 +19,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   json string, but arrays and objects now needs to be written without
   whitespace, so `[1, 2]` becomes `[1,2]`.
 
+* Support other operators than `==` in conditions.
+  Now, `==` and `!=` are supported for all values, and `>`, `>=`, `<`,
+  and `<=` for strings and numbers.
+
 ## Version 0.3.0, 2026-08-04
 
 * Support capturing variables and using them in later commands.

@@ -19,6 +19,7 @@ futures-util = "0.3.33"
 jsonpath-rust = "1.0.7"
 log = "0.4.33"
 serde_json = "1.0.151"
+thiserror = "2.0.19"
 tokio = { version = "1.53.1", features = ["rt", "time"] }
 tokio-tungstenite = { version = "0.30.0", features = ["native-tls", "rustls", "rustls-native-certs"] }
 

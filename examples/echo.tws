@@ -30,6 +30,14 @@ check jsonpath $.cond == true
 # Jsonpath values can also be captured as variables for later use.
 capture msg jsonpath $.msg
 capture num jsonpath $.num
+# There are also relational operators for numbers and strings
+check jsonpath $.num > 10
+check jsonpath $.num < 20
+check jsonpath $.num <= 17
+check jsonpath $.num >= 17
+check jsonpath $.msg > "Bello"
+check jsonpath $.msg < "Yello"
+check jsonpath $.num != 18
 
 # Send a more complex json to the echo server to work with in jsonpath examples below
 # Note use of `\` to have a command continue of the next line.

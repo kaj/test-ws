@@ -1,7 +1,8 @@
 use crate::condition::Condition;
 use anyhow::{Context as _, Result, anyhow, bail, ensure};
 use enquote::unquote;
-use std::{collections::BTreeMap, ops::ControlFlow, str::Lines};
+use std::str::{FromStr, Lines};
+use std::{collections::BTreeMap, fmt, ops::ControlFlow};
 
 #[derive(Debug)]
 pub enum Command {
@@ -94,6 +95,19 @@ impl<'a> CommandLine<'a> {
         self.next_inner()
             .map(Into::into)
             .map(|word| self.do_subst(word))
+    }
+
+    pub fn next<T>(&mut self, name: &str) -> Result<T>
+    where
+        T: FromStr + 'static,
+        <T as FromStr>::Err: fmt::Display,
+    {
+        let word = self
+            .next_raw()
+            .ok_or(anyhow!("Expected {name}."))?
+            .map_err(|err| anyhow!("Expected {name}: {err}"))?;
+        word.parse()
+            .map_err(|e| anyhow!("Expected {name}, got {word:?}: {e}"))
     }
 
     fn next_inner(&mut self) -> Option<&str> {
